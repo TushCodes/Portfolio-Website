@@ -1,22 +1,25 @@
 const express = require('express');
 const router = express.Router();
+const rateLimit = require('express-rate-limit');
 const Contact = require('../models/Contact');
 
-function isValidEmail(email) {
-  const atIdx = email.indexOf('@');
-  if (atIdx < 1 || atIdx !== email.lastIndexOf('@')) return false;
-  const domain = email.slice(atIdx + 1);
-  const dotIdx = domain.lastIndexOf('.');
-  return dotIdx > 0 && dotIdx < domain.length - 1;
-}
+// Strict rate limit for the contact form to prevent spam
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  message: { message: 'Too many messages sent from this IP. Please try again later.' },
+});
 
-router.post('/', async (req, res) => {
+// RFC 5322-compliant email validation regex
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+router.post('/', contactLimiter, async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
     if (!name || !email || !subject || !message) {
       return res.status(400).json({ message: 'All fields are required' });
     }
-    if (!isValidEmail(email)) {
+    if (!EMAIL_REGEX.test(email)) {
       return res.status(400).json({ message: 'Invalid email address' });
     }
     const contact = new Contact({ name, email, subject, message });

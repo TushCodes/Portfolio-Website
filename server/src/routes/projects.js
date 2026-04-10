@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const rateLimit = require('express-rate-limit');
 const Project = require('../models/Project');
+const adminAuth = require('../middleware/adminAuth');
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
 
@@ -28,9 +29,13 @@ router.get('/:id', limiter, async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', adminAuth, async (req, res) => {
   try {
-    const project = new Project(req.body);
+    const { title, description, tags, githubUrl, liveUrl, featured, image, order } = req.body;
+    if (!title || !description) {
+      return res.status(400).json({ message: 'title and description are required' });
+    }
+    const project = new Project({ title, description, tags, githubUrl, liveUrl, featured, image, order });
     const saved = await project.save();
     res.status(201).json(saved);
   } catch (err) {

@@ -1,8 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const rateLimit = require('express-rate-limit');
 const Skill = require('../models/Skill');
 
-router.get('/', async (req, res) => {
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
+
+router.get('/', limiter, async (req, res) => {
   try {
     const skills = await Skill.find().sort({ order: 1, category: 1 });
     res.json(skills);

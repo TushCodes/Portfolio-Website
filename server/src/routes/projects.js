@@ -1,8 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 const Project = require('../models/Project');
 
-router.get('/', async (req, res) => {
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
+
+router.get('/', limiter, async (req, res) => {
   try {
     const projects = await Project.find().sort({ order: 1, createdAt: -1 });
     res.json(projects);
@@ -11,7 +15,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', limiter, async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid project ID' });
+  }
   try {
     const project = await Project.findById(req.params.id);
     if (!project) return res.status(404).json({ message: 'Project not found' });

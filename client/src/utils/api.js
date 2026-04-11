@@ -27,6 +27,12 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const api = axios.create({
   baseURL: API_URL,
   withCredentials: true, // Important: allows cookies (refresh token) to be sent
+  headers: {
+    // Required for CSRF protection — the server checks this header on state-changing requests.
+    // Regular HTML forms and third-party sites cannot set custom headers, so this proves
+    // the request comes from our own JavaScript code.
+    'X-Requested-With': 'XMLHttpRequest',
+  },
 });
 
 // ── Request interceptor: attach access token to every request ─────────────
@@ -95,7 +101,10 @@ api.interceptors.response.use(
         const res = await axios.post(
           `${API_URL}/auth/refresh`,
           {},
-          { withCredentials: true }
+          {
+            withCredentials: true,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          }
         );
 
         const newToken = res.data.accessToken;

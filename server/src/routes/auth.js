@@ -13,12 +13,39 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
 const Admin = require('../models/Admin');
 const RefreshToken = require('../models/RefreshToken');
+const csrfProtection = require('../middleware/csrfProtection');
 const { generateAccessToken, generateRefreshToken, verifyRefreshToken } = require('../utils/jwt');
 
 // How long the refresh token cookie lasts (matches JWT expiry of 7 days)
 const REFRESH_TOKEN_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+
+// ── Rate limiters ────────────────────────────────────────────────────────────
+
+// Strict limiter for login — prevents brute-force password attacks
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  message: { message: 'Too many login attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Moderate limiter for refresh — normal usage is up to once per 15min per access token
+const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: { message: 'Too many refresh requests. Please try again shortly.' },
+});
+
+// General limiter for other auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 20,
+  message: { message: 'Too many requests. Please try again later.' },
+});
 
 /**
  * Helper: set the refresh token as a secure httpOnly cookie.
@@ -42,7 +69,7 @@ function setRefreshCookie(res, token) {
  * Verifies credentials, issues an access token (in JSON body) and
  * a refresh token (as an httpOnly cookie).
  */
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, csrfProtection, async (req, res) => {
   try {
     const { username, password } = req.body;
 
@@ -96,7 +123,7 @@ router.post('/login', async (req, res) => {
  * The client calls this when the access token expires.
  * We read the httpOnly cookie, validate it, and issue a new access token.
  */
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', refreshLimiter, csrfProtection, async (req, res) => {
   try {
     const token = req.cookies?.refreshToken;
 
@@ -136,7 +163,7 @@ router.post('/refresh', async (req, res) => {
  * Removes the refresh token from the database and clears the cookie.
  * The access token will expire naturally after 15 minutes.
  */
-router.post('/logout', async (req, res) => {
+router.post('/logout', authLimiter, csrfProtection, async (req, res) => {
   try {
     const token = req.cookies?.refreshToken;
 
@@ -171,7 +198,7 @@ router.post('/logout', async (req, res) => {
  * To use: set ADMIN_SETUP_KEY in your .env, then POST to this endpoint once.
  * After that, you can remove the ADMIN_SETUP_KEY from your .env.
  */
-router.post('/setup', async (req, res) => {
+router.post('/setup', authLimiter, csrfProtection, async (req, res) => {
   try {
     const { username, password, setupKey } = req.body;
 

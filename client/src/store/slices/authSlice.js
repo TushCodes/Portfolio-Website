@@ -34,7 +34,10 @@ export const login = createAsyncThunk(
       const res = await axios.post(
         `${API_URL}/auth/login`,
         { username, password },
-        { withCredentials: true } // allows the refresh cookie to be set
+        {
+          withCredentials: true,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        }
       );
       return res.data; // { accessToken, admin: { id, username } }
     } catch (err) {
@@ -48,7 +51,14 @@ export const login = createAsyncThunk(
  */
 export const logout = createAsyncThunk('auth/logout', async () => {
   try {
-    await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true });
+    await axios.post(
+      `${API_URL}/auth/logout`,
+      {},
+      {
+        withCredentials: true,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      }
+    );
   } catch {
     // Even if the server call fails, we clear the local state
   }
@@ -64,7 +74,10 @@ export const checkAuth = createAsyncThunk('auth/checkAuth', async (_, { rejectWi
     const res = await axios.post(
       `${API_URL}/auth/refresh`,
       {},
-      { withCredentials: true }
+      {
+        withCredentials: true,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      }
     );
     return res.data.accessToken;
   } catch {

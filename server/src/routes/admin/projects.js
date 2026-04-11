@@ -14,7 +14,18 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 const Project = require('../../models/Project');
+const csrfProtection = require('../../middleware/csrfProtection');
+
+// Rate limiter for admin routes
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  message: { message: 'Too many requests. Please slow down.' },
+});
+
+router.use(adminLimiter);
 
 /**
  * GET /api/admin/projects
@@ -34,7 +45,7 @@ router.get('/', async (req, res) => {
  * Creates a new project.
  * Body: { title, description, tags, githubUrl, liveUrl, featured, image, order }
  */
-router.post('/', async (req, res) => {
+router.post('/', csrfProtection, async (req, res) => {
   try {
     const { title, description, tags, githubUrl, liveUrl, featured, image, order } = req.body;
 
@@ -64,7 +75,7 @@ router.post('/', async (req, res) => {
  * PUT /api/admin/projects/:id
  * Updates an existing project. Only updates the fields provided in the body.
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid project ID' });
   }
@@ -100,7 +111,7 @@ router.put('/:id', async (req, res) => {
  * DELETE /api/admin/projects/:id
  * Permanently deletes a project.
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid project ID' });
   }

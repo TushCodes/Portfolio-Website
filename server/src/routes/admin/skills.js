@@ -14,9 +14,20 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 const Skill = require('../../models/Skill');
+const csrfProtection = require('../../middleware/csrfProtection');
 
 const VALID_CATEGORIES = ['Frontend', 'Backend', 'DevOps', 'Other'];
+
+// Rate limiter for admin routes
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  message: { message: 'Too many requests. Please slow down.' },
+});
+
+router.use(adminLimiter);
 
 /**
  * GET /api/admin/skills
@@ -36,7 +47,7 @@ router.get('/', async (req, res) => {
  * Creates a new skill.
  * Body: { name, level (0-100), category, icon, order }
  */
-router.post('/', async (req, res) => {
+router.post('/', csrfProtection, async (req, res) => {
   try {
     const { name, level, category, icon, order } = req.body;
 
@@ -67,7 +78,7 @@ router.post('/', async (req, res) => {
  * PUT /api/admin/skills/:id
  * Updates an existing skill.
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid skill ID' });
   }
@@ -105,7 +116,7 @@ router.put('/:id', async (req, res) => {
  * DELETE /api/admin/skills/:id
  * Deletes a skill.
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid skill ID' });
   }

@@ -14,7 +14,18 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 const Contact = require('../../models/Contact');
+const csrfProtection = require('../../middleware/csrfProtection');
+
+// Rate limiter for admin routes — generous since only one admin user exists
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200,
+  message: { message: 'Too many requests. Please slow down.' },
+});
+
+router.use(adminLimiter);
 
 /**
  * GET /api/admin/contacts
@@ -69,7 +80,7 @@ router.get('/:id', async (req, res) => {
  * Body can include: { read: true/false, notes: "..." }
  * (The admin can add personal notes to a submission)
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid contact ID' });
   }
@@ -100,7 +111,7 @@ router.put('/:id', async (req, res) => {
  * DELETE /api/admin/contacts/:id
  * Permanently deletes a contact submission.
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', csrfProtection, async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: 'Invalid contact ID' });
   }

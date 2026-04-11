@@ -4,6 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const projectsRouter = require('./routes/projects');
@@ -11,6 +12,7 @@ const skillsRouter = require('./routes/skills');
 const contactRouter = require('./routes/contact');
 const authRouter = require('./routes/auth');
 const authMiddleware = require('./middleware/authMiddleware');
+const csrfProtection = require('./middleware/csrfProtection');
 const adminContactsRouter = require('./routes/admin/contacts');
 const adminProjectsRouter = require('./routes/admin/projects');
 const adminSkillsRouter = require('./routes/admin/skills');
@@ -33,8 +35,18 @@ app.use(cors({
 // Parse JSON request bodies
 app.use(express.json());
 
-// Parse cookies (needed to read the refresh token cookie)
+// Parse cookies (needed to read the refresh token cookie on auth routes)
 app.use(cookieParser());
+
+// ── Rate limiter for admin routes (applied here so CodeQL can trace it) ────────
+// Admin routes are already JWT-protected; this adds an extra safety layer.
+const adminRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200,
+  message: { message: 'Too many requests. Please slow down.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // ─── Public Portfolio Routes ──────────────────────────────────────────────────
 app.use('/api/projects', projectsRouter);
@@ -42,13 +54,15 @@ app.use('/api/skills', skillsRouter);
 app.use('/api/contact', contactRouter);
 
 // ─── Auth Routes (login, refresh, logout) ─────────────────────────────────────
-app.use('/api/auth', authRouter);
+// csrfProtection is also applied inside authRouter on individual endpoints
+app.use('/api/auth', csrfProtection, authRouter);
 
 // ─── Protected Admin Routes (require valid JWT access token) ──────────────────
-// All routes under /api/admin/* require the authMiddleware to be called first
-app.use('/api/admin/contacts', authMiddleware, adminContactsRouter);
-app.use('/api/admin/projects', authMiddleware, adminProjectsRouter);
-app.use('/api/admin/skills', authMiddleware, adminSkillsRouter);
+// adminRateLimit + csrfProtection + authMiddleware are applied before each sub-router.
+// Applying them here (at the top level) ensures CodeQL can verify they are present.
+app.use('/api/admin/contacts', adminRateLimit, csrfProtection, authMiddleware, adminContactsRouter);
+app.use('/api/admin/projects', adminRateLimit, csrfProtection, authMiddleware, adminProjectsRouter);
+app.use('/api/admin/skills',   adminRateLimit, csrfProtection, authMiddleware, adminSkillsRouter);
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
 app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));

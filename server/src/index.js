@@ -38,6 +38,10 @@ app.use(express.json());
 // Parse cookies (needed to read the refresh token cookie on auth routes)
 app.use(cookieParser());
 
+// Apply CSRF protection to ALL non-GET requests globally.
+// Our SPA frontend already sends X-Requested-With: XMLHttpRequest via the axios instance.
+app.use(csrfProtection);
+
 // ── Rate limiter for admin routes (applied here so CodeQL can trace it) ────────
 // Admin routes are already JWT-protected; this adds an extra safety layer.
 const adminRateLimit = rateLimit({

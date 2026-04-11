@@ -1,100 +1,113 @@
 import { FaDownload } from 'react-icons/fa';
-import { FiCode, FiServer, FiDatabase } from 'react-icons/fi';
+import { FiBriefcase, FiLayers, FiDatabase } from 'react-icons/fi';
 
+// Key statistics displayed in the About section
 const stats = [
-  { label: 'Years Experience', value: '3+' },
-  { label: 'Projects Completed', value: '20+' },
-  { label: 'Happy Clients', value: '15+' },
-  { label: 'GitHub Repos', value: '30+' },
+  { label: 'Years of Experience', value: '3+' },
+  { label: 'Projects Delivered',  value: '20+' },
+  { label: 'Satisfied Clients',   value: '15+' },
+  { label: 'GitHub Repositories', value: '27+' },
 ];
 
+// Core service offerings
 const services = [
   {
-    icon: FiCode,
-    title: 'Frontend Development',
-    desc: 'Building responsive, interactive UIs with React, Redux, and Tailwind CSS.',
+    icon: FiLayers,
+    title: 'Frontend Engineering',
+    desc: 'Crafting responsive, accessible interfaces with React, Redux Toolkit, and Tailwind CSS that users love.',
   },
   {
-    icon: FiServer,
+    icon: FiBriefcase,
     title: 'Backend Development',
-    desc: 'Creating robust REST APIs with Express.js, authentication, and middleware.',
+    desc: 'Building secure, scalable REST APIs with Node.js, Express, and middleware best-practices.',
   },
   {
     icon: FiDatabase,
-    title: 'Database Design',
-    desc: 'Designing efficient MongoDB schemas with Mongoose for scalable applications.',
+    title: 'Database Architecture',
+    desc: 'Designing efficient MongoDB schemas and data pipelines for reliable, high-performance applications.',
   },
 ];
 
 export default function About() {
   return (
-    <section id="about" className="py-24">
+    <section id="about" className="py-24 bg-paper">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <p className="text-accent font-mono text-sm mb-2">// get to know me</p>
-          <h2 className="text-4xl md:text-5xl font-bold">
-            About <span className="gradient-text">Me</span>
+
+        {/* Section header */}
+        <div className="mb-16">
+          <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-3">About Me</p>
+          <h2 className="font-serif text-4xl md:text-5xl text-charcoal leading-tight">
+            Building with purpose,<br />
+            <span className="italic text-navy">delivering with precision.</span>
           </h2>
+          <div className="gold-divider mt-5" />
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div className="space-y-8">
-            <div className="relative w-fit mx-auto lg:mx-0">
-              <div className="w-64 h-64 rounded-2xl bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center text-white text-8xl font-bold glow">
-                T
+        <div className="grid lg:grid-cols-2 gap-16 items-start">
+
+          {/* Left column — avatar + stats */}
+          <div className="space-y-8 animate-fade-up">
+            {/* Avatar placeholder — professional monogram */}
+            <div className="relative w-fit">
+              <div className="w-56 h-56 rounded-2xl bg-ink flex items-center justify-center">
+                <span className="font-serif text-7xl text-gold">T</span>
               </div>
-              <div className="absolute -bottom-4 -right-4 w-20 h-20 glass rounded-xl flex items-center justify-center">
-                <span className="text-accent font-bold text-sm font-mono">&lt;/&gt;</span>
+              {/* Floating experience badge */}
+              <div className="absolute -bottom-4 -right-4 bg-gold text-ink text-xs font-bold px-4 py-2 rounded shadow-lg">
+                3+ Years
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            {/* Stats grid */}
+            <div className="grid grid-cols-2 gap-4 pt-4">
               {stats.map(({ label, value }) => (
-                <div key={label} className="glass rounded-xl p-4 text-center card-hover">
-                  <div className="text-3xl font-black gradient-text">{value}</div>
-                  <div className="text-text-secondary text-sm mt-1">{label}</div>
+                <div key={label} className="card p-5">
+                  <div className="font-serif text-3xl text-navy font-bold">{value}</div>
+                  <div className="text-slate text-sm mt-1">{label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="space-y-8">
-            <div className="space-y-4 text-text-secondary leading-relaxed">
-              <p className="text-lg">
-                I&apos;m a passionate <span className="text-text-primary font-semibold">Full-Stack Developer</span> based
-                in India, specializing in the MERN stack. I build end-to-end web applications that are
-                both performant and visually stunning.
+          {/* Right column — bio + services */}
+          <div className="space-y-8 animate-fade-up" style={{ animationDelay: '0.15s' }}>
+            <div className="space-y-4 text-slate leading-relaxed">
+              <p className="text-charcoal text-lg font-medium">
+                I&apos;m a Full-Stack Developer based in India, specialising in the MERN stack.
               </p>
               <p>
-                My journey in software development started with curiosity and grew into a commitment
-                to craft. I love turning complex problems into elegant solutions and continuously
-                learning new technologies.
+                With a strong foundation in both frontend and backend engineering, I build
+                end-to-end web solutions that are reliable, maintainable, and built to scale.
+                I take ownership of my work — from architecture decisions to final deployment.
               </p>
               <p>
-                When I&apos;m not coding, you&apos;ll find me exploring open-source projects, contributing to
-                the community, or leveling up my skills.
+                I believe great software is not just about the technology — it&apos;s about
+                understanding the problem deeply and delivering something that genuinely works
+                for the people who use it.
               </p>
             </div>
 
+            {/* Resume CTA */}
             <a
               href="/resume.pdf"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent-light text-white rounded-xl transition-all duration-200 hover:scale-105 font-semibold"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-navy hover:bg-ink text-white rounded text-sm font-medium tracking-wide transition-colors duration-200"
             >
-              <FaDownload size={14} />
+              <FaDownload size={13} />
               Download Resume
             </a>
 
-            <div className="space-y-4 pt-4">
+            {/* Service cards */}
+            <div className="space-y-3 pt-2">
               {services.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="flex gap-4 glass rounded-xl p-4 card-hover">
-                  <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
-                    <Icon className="text-accent" size={18} />
+                <div key={title} className="card flex gap-4 p-4">
+                  <div className="w-9 h-9 rounded bg-gold/10 flex items-center justify-center shrink-0">
+                    <Icon className="text-gold" size={17} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-text-primary">{title}</h3>
-                    <p className="text-text-secondary text-sm mt-1">{desc}</p>
+                    <h3 className="font-semibold text-charcoal text-sm">{title}</h3>
+                    <p className="text-slate text-xs mt-1 leading-relaxed">{desc}</p>
                   </div>
                 </div>
               ))}

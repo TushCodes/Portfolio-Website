@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendMessage, resetContact } from '../store/slices/contactSlice';
-import { FiMail, FiMapPin, FiSend } from 'react-icons/fi';
+import { FiMail, FiMapPin, FiSend, FiCheckCircle } from 'react-icons/fi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 
 const contactInfo = [
-  { icon: FiMail, label: 'Email', value: 'hello@tushardev.com', href: 'mailto:hello@tushardev.com' },
-  { icon: FiMapPin, label: 'Location', value: 'India', href: null },
+  { icon: FiMail,    label: 'Email',    value: 'hello@tushardev.com', href: 'mailto:hello@tushardev.com' },
+  { icon: FiMapPin,  label: 'Location', value: 'India',               href: null },
 ];
 
 export default function Contact() {
@@ -21,21 +21,20 @@ export default function Contact() {
     dispatch(sendMessage(form));
   };
 
+  // Success state
   if (success) {
     return (
-      <section id="contact" className="py-24">
+      <section id="contact" className="py-24 bg-paper">
         <div className="max-w-2xl mx-auto px-6 text-center">
-          <div className="glass rounded-2xl p-12">
-            <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6">
-              <FiSend className="text-green-400 text-3xl" />
-            </div>
-            <h3 className="text-2xl font-bold text-text-primary mb-3">Message Sent!</h3>
-            <p className="text-text-secondary mb-6">Thanks for reaching out. I&apos;ll get back to you soon.</p>
+          <div className="card p-14">
+            <FiCheckCircle className="text-emerald-500 mx-auto mb-5" size={48} />
+            <h3 className="font-serif text-2xl text-charcoal mb-3">Message Received</h3>
+            <p className="text-slate mb-8">Thank you for reaching out. I&apos;ll respond within 24 hours.</p>
             <button
               onClick={() => dispatch(resetContact())}
-              className="px-6 py-3 bg-accent text-white rounded-xl hover:bg-accent-light transition-colors"
+              className="px-7 py-3 bg-navy text-white rounded text-sm font-medium hover:bg-ink transition-colors"
             >
-              Send Another
+              Send Another Message
             </button>
           </div>
         </div>
@@ -44,49 +43,51 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-24">
+    <section id="contact" className="py-24 bg-paper">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <p className="text-accent font-mono text-sm mb-2">// let&apos;s work together</p>
-          <h2 className="text-4xl md:text-5xl font-bold">
-            Get In <span className="gradient-text">Touch</span>
+
+        {/* Section header */}
+        <div className="mb-14">
+          <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-3">Contact</p>
+          <h2 className="font-serif text-4xl md:text-5xl text-charcoal leading-tight">
+            Let&apos;s Work Together
           </h2>
+          <div className="gold-divider mt-5" />
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-2xl font-bold text-text-primary mb-4">Let&apos;s build something amazing together</h3>
-              <p className="text-text-secondary leading-relaxed">
-                Whether you have a project in mind, a question, or just want to say hi—my inbox
-                is always open. I&apos;ll get back to you as quickly as possible!
-              </p>
-            </div>
+        <div className="grid lg:grid-cols-5 gap-12">
 
-            <div className="space-y-4">
+          {/* Left: Info */}
+          <div className="lg:col-span-2 space-y-8">
+            <p className="text-slate leading-relaxed">
+              Whether you have a project to discuss, an opportunity to explore, or simply want to
+              connect — my inbox is always open.
+            </p>
+
+            <div className="space-y-3">
               {contactInfo.map(({ icon: Icon, label, value, href }) => (
-                <div key={label} className="flex items-center gap-4 glass rounded-xl p-4">
-                  <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                    <Icon className="text-accent" size={18} />
+                <div key={label} className="flex items-center gap-4">
+                  <div className="w-9 h-9 rounded bg-gold/10 flex items-center justify-center shrink-0">
+                    <Icon className="text-gold" size={16} />
                   </div>
                   <div>
-                    <p className="text-text-secondary text-xs">{label}</p>
+                    <p className="text-xs text-slate uppercase tracking-wider">{label}</p>
                     {href ? (
-                      <a href={href} className="text-text-primary font-medium hover:text-accent transition-colors">
+                      <a href={href} className="text-charcoal font-medium text-sm hover:text-navy transition-colors">
                         {value}
                       </a>
                     ) : (
-                      <p className="text-text-primary font-medium">{value}</p>
+                      <p className="text-charcoal font-medium text-sm">{value}</p>
                     )}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex gap-3 pt-2">
               {[
-                { icon: FaGithub, href: 'https://github.com', label: 'GitHub' },
-                { icon: FaLinkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
+                { icon: FaGithub,  href: 'https://github.com/TushCodes', label: 'GitHub'   },
+                { icon: FaLinkedin, href: 'https://linkedin.com',         label: 'LinkedIn' },
               ].map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
@@ -94,43 +95,45 @@ export default function Contact() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="w-12 h-12 glass rounded-xl flex items-center justify-center text-text-secondary hover:text-accent hover:border-accent border border-transparent transition-all duration-200 hover:scale-110"
+                  className="w-10 h-10 border border-paper-border hover:border-navy text-slate hover:text-navy rounded flex items-center justify-center transition-all duration-200"
                 >
-                  <Icon size={20} />
+                  <Icon size={17} />
                 </a>
               ))}
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Right: Form */}
+          <form onSubmit={handleSubmit} className="lg:col-span-3 space-y-5">
             <div className="grid sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Name</label>
+                <label className="block text-xs text-slate font-medium mb-2 uppercase tracking-wide">Name</label>
                 <input
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   required
-                  placeholder="John Doe"
-                  className="w-full glass rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary/50 focus:outline-none focus:border-accent border border-transparent transition-colors"
+                  placeholder="John Smith"
+                  className="w-full border border-paper-border rounded px-4 py-3 text-charcoal text-sm placeholder-slate/40 focus:outline-none focus:border-navy transition-colors bg-paper-card"
                 />
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-2">Email</label>
+                <label className="block text-xs text-slate font-medium mb-2 uppercase tracking-wide">Email</label>
                 <input
                   type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   required
-                  placeholder="john@example.com"
-                  className="w-full glass rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary/50 focus:outline-none focus:border-accent border border-transparent transition-colors"
+                  placeholder="john@company.com"
+                  className="w-full border border-paper-border rounded px-4 py-3 text-charcoal text-sm placeholder-slate/40 focus:outline-none focus:border-navy transition-colors bg-paper-card"
                 />
               </div>
             </div>
+
             <div>
-              <label className="block text-sm text-text-secondary mb-2">Subject</label>
+              <label className="block text-xs text-slate font-medium mb-2 uppercase tracking-wide">Subject</label>
               <input
                 type="text"
                 name="subject"
@@ -138,34 +141,35 @@ export default function Contact() {
                 onChange={handleChange}
                 required
                 placeholder="Project Inquiry"
-                className="w-full glass rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary/50 focus:outline-none focus:border-accent border border-transparent transition-colors"
+                className="w-full border border-paper-border rounded px-4 py-3 text-charcoal text-sm placeholder-slate/40 focus:outline-none focus:border-navy transition-colors bg-paper-card"
               />
             </div>
+
             <div>
-              <label className="block text-sm text-text-secondary mb-2">Message</label>
+              <label className="block text-xs text-slate font-medium mb-2 uppercase tracking-wide">Message</label>
               <textarea
                 name="message"
                 value={form.message}
                 onChange={handleChange}
                 required
                 rows={5}
-                placeholder="Tell me about your project..."
-                className="w-full glass rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary/50 focus:outline-none focus:border-accent border border-transparent transition-colors resize-none"
+                placeholder="Tell me about your project or inquiry..."
+                className="w-full border border-paper-border rounded px-4 py-3 text-charcoal text-sm placeholder-slate/40 focus:outline-none focus:border-navy transition-colors bg-paper-card resize-none"
               />
             </div>
 
             {error && (
-              <p className="text-red-400 text-sm">{error}</p>
+              <p className="text-red-600 text-sm">{error}</p>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-accent hover:bg-accent-light text-white font-semibold rounded-xl transition-all duration-200 hover:scale-[1.02] glow disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-8 py-3.5 bg-navy hover:bg-ink text-white rounded text-sm font-medium tracking-wide transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
@@ -173,12 +177,13 @@ export default function Contact() {
                 </span>
               ) : (
                 <>
-                  <FiSend size={18} />
+                  <FiSend size={15} />
                   Send Message
                 </>
               )}
             </button>
           </form>
+
         </div>
       </div>
     </section>

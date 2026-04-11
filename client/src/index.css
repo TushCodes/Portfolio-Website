@@ -1,67 +1,106 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
+/* Import professional fonts from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Base Reset ──────────────────────────────────────────────────────────── */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #0f172a;
-  color: #f8fafc;
-  font-family: 'Inter', sans-serif;
+  background-color: #FAFAF8;
+  color: #0F172A;
+  font-family: 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
+/* ── Scrollbar (subtle and refined) ─────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; }
+::-webkit-scrollbar-track { background: #FAFAF8; }
+::-webkit-scrollbar-thumb { background: #C59B32; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #D4AF50; }
+
+/* ── Utility Classes ─────────────────────────────────────────────────────── */
+
+/* Gold underline accent used on section headings */
+.heading-accent {
+  position: relative;
+  display: inline-block;
+}
+.heading-accent::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 48px;
+  height: 3px;
+  background: #C59B32;
+  border-radius: 2px;
 }
 
-::-webkit-scrollbar-track {
-  background: #0f172a;
+/* Thin gold separator line */
+.gold-divider {
+  width: 48px;
+  height: 3px;
+  background: #C59B32;
+  border-radius: 2px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #6366f1;
-  border-radius: 3px;
+/* Card style for light sections */
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.card:hover {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+  transform: translateY(-3px);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #818cf8;
+/* Card style for dark sections */
+.card-dark {
+  background: #111B2D;
+  border: 1px solid #1E2E45;
+  border-radius: 12px;
+  transition: border-color 0.25s ease;
+}
+.card-dark:hover {
+  border-color: #C59B32;
 }
 
-.gradient-text {
-  background: linear-gradient(135deg, #6366f1 0%, #a78bfa 50%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.glass {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-}
-
-.glow {
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
-}
-
-.card-hover {
-  transition: all 0.3s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
-}
-
+/* Section spacing */
 section {
-  padding: 80px 0;
+  padding: 96px 0;
 }
+
+/* ── Form input — reusable style for admin forms ─────────────────────────── */
+.input-field {
+  width: 100%;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  color: #0F172A;
+  background-color: #FFFFFF;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.input-field:focus {
+  border-color: #1A3A6C;
+}
+.input-field::placeholder {
+  color: #94A3B8;
+}
+

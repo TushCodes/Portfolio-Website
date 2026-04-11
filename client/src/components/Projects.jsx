@@ -1,17 +1,8 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { setFilter } from '../store/slices/projectsSlice';
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
-import { FiCode } from 'react-icons/fi';
 
 const filters = ['all', 'featured'];
-
-const tagColors = [
-  'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  'bg-green-500/10 text-green-400 border-green-500/20',
-  'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
-];
 
 export default function Projects() {
   const dispatch = useDispatch();
@@ -20,24 +11,28 @@ export default function Projects() {
   const filtered = filter === 'all' ? items : items.filter((p) => p.featured);
 
   return (
-    <section id="projects" className="py-24">
+    <section id="projects" className="py-24 bg-paper">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <p className="text-accent font-mono text-sm mb-2">// things I&apos;ve built</p>
-          <h2 className="text-4xl md:text-5xl font-bold">
-            My <span className="gradient-text">Projects</span>
+
+        {/* Section header */}
+        <div className="mb-14">
+          <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-3">Selected Work</p>
+          <h2 className="font-serif text-4xl md:text-5xl text-charcoal leading-tight">
+            Projects &amp; Builds
           </h2>
+          <div className="gold-divider mt-5" />
         </div>
 
-        <div className="flex justify-center gap-3 mb-12">
+        {/* Filter pills */}
+        <div className="flex gap-2 mb-10">
           {filters.map((f) => (
             <button
               key={f}
               onClick={() => dispatch(setFilter(f))}
-              className={`px-5 py-2 rounded-full text-sm font-medium capitalize transition-all duration-200 ${
+              className={`px-4 py-1.5 rounded-full text-sm font-medium tracking-wide transition-all duration-200 ${
                 filter === f
-                  ? 'bg-accent text-white glow'
-                  : 'glass text-text-secondary hover:text-accent border border-transparent hover:border-accent'
+                  ? 'bg-navy text-white'
+                  : 'border border-paper-border text-slate hover:border-navy hover:text-navy'
               }`}
             >
               {f === 'all' ? 'All Projects' : 'Featured'}
@@ -45,65 +40,84 @@ export default function Projects() {
           ))}
         </div>
 
+        {/* Project cards */}
         <div className="grid md:grid-cols-2 gap-6">
-          {filtered.map((project, idx) => (
-            <div key={project._id} className="glass rounded-2xl overflow-hidden card-hover group">
-              <div className="h-48 bg-gradient-to-br from-secondary to-primary flex items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-purple-600/10" />
-                <div className="relative text-8xl font-black text-accent/10 select-none group-hover:text-accent/20 transition-colors duration-300">
-                  {String(idx + 1).padStart(2, '0')}
-                </div>
-                <FiCode className="absolute text-accent/30 text-6xl group-hover:text-accent/50 transition-colors duration-300" />
-                {project.featured && (
-                  <span className="absolute top-3 right-3 text-xs px-2 py-1 bg-accent/20 border border-accent/30 text-accent-light rounded-full">
-                    Featured
-                  </span>
-                )}
-              </div>
+          {filtered.map((project) => (
+            <article key={project._id} className="card group flex flex-col">
+              {/* Card top accent bar */}
+              <div className="h-1 w-full bg-gold rounded-t-xl" />
 
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-text-primary mb-2 group-hover:text-accent transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-text-secondary text-sm leading-relaxed mb-4">
+              <div className="p-7 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <h3 className="font-serif text-xl text-charcoal leading-snug group-hover:text-navy transition-colors">
+                    {project.title}
+                  </h3>
+                  {project.featured && (
+                    <span className="shrink-0 text-xs px-2.5 py-1 bg-gold/10 text-gold border border-gold/30 rounded-full">
+                      Featured
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-slate text-sm leading-relaxed mb-5 flex-1">
                   {project.description}
                 </p>
 
+                {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-5">
-                  {project.tags.map((tag, i) => (
+                  {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className={`text-xs px-2 py-1 rounded-md border ${tagColors[i % tagColors.length]}`}
+                      className="text-xs px-2.5 py-0.5 bg-paper border border-paper-border text-slate rounded-full"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex gap-3">
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors"
-                  >
-                    <FaGithub size={16} />
-                    Code
-                  </a>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 text-sm text-text-secondary hover:text-accent transition-colors"
-                  >
-                    <FaExternalLinkAlt size={14} />
-                    Live Demo
-                  </a>
+                {/* Links */}
+                <div className="flex gap-5 pt-4 border-t border-paper-border">
+                  {project.githubUrl && project.githubUrl !== '#' && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 text-xs text-slate hover:text-navy font-medium transition-colors"
+                    >
+                      <FaGithub size={14} />
+                      View Code
+                    </a>
+                  )}
+                  {project.liveUrl && project.liveUrl !== '#' && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 text-xs text-slate hover:text-navy font-medium transition-colors"
+                    >
+                      <FaExternalLinkAlt size={12} />
+                      Live Demo
+                    </a>
+                  )}
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
+
+        {/* GitHub CTA */}
+        <div className="text-center mt-14">
+          <a
+            href="https://github.com/TushCodes"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 px-7 py-3 border border-navy text-navy hover:bg-navy hover:text-white rounded text-sm font-medium tracking-wide transition-all duration-200"
+          >
+            <FaGithub size={15} />
+            View All Repositories
+          </a>
+        </div>
+
       </div>
     </section>
   );

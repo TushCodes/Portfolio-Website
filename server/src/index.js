@@ -3,33 +3,66 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
 const projectsRouter = require('./routes/projects');
 const skillsRouter = require('./routes/skills');
 const contactRouter = require('./routes/contact');
+const authRouter = require('./routes/auth');
+const authMiddleware = require('./middleware/authMiddleware');
+const adminContactsRouter = require('./routes/admin/contacts');
+const adminProjectsRouter = require('./routes/admin/projects');
+const adminSkillsRouter = require('./routes/admin/skills');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Security headers
 app.use(helmet());
+
+// Request logging
 app.use(morgan('dev'));
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+
+// CORS — allow the frontend to send requests (and cookies for refresh tokens)
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true, // Required for cookies (refresh token)
+}));
+
+// Parse JSON request bodies
 app.use(express.json());
 
+// Parse cookies (needed to read the refresh token cookie)
+app.use(cookieParser());
+
+// ─── Public Portfolio Routes ──────────────────────────────────────────────────
 app.use('/api/projects', projectsRouter);
 app.use('/api/skills', skillsRouter);
 app.use('/api/contact', contactRouter);
 
+// ─── Auth Routes (login, refresh, logout) ─────────────────────────────────────
+app.use('/api/auth', authRouter);
+
+// ─── Protected Admin Routes (require valid JWT access token) ──────────────────
+// All routes under /api/admin/* require the authMiddleware to be called first
+app.use('/api/admin/contacts', authMiddleware, adminContactsRouter);
+app.use('/api/admin/projects', authMiddleware, adminProjectsRouter);
+app.use('/api/admin/skills', authMiddleware, adminSkillsRouter);
+
+// ─── Health Check ─────────────────────────────────────────────────────────────
 app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
+// ─── 404 Handler ──────────────────────────────────────────────────────────────
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 
+// ─── Global Error Handler ─────────────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ message: 'Internal server error' });
 });
 
+// ─── Start Server ─────────────────────────────────────────────────────────────
 const start = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/portfolio');
